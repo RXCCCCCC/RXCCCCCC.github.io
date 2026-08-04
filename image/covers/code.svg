@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">代码封面</title>
+  <desc id="desc">蓝紫色渐变背景上的代码符号</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1f3b"/>
+      <stop offset="0.55" stop-color="#3f2b96"/>
+      <stop offset="1" stop-color="#00c9ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="70%" cy="25%" r="55%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M390 240 260 337.5 390 435"/>
+    <path d="M810 240 940 337.5 810 435"/>
+    <path d="M665 205 535 470"/>
+  </g>
+  <g fill="#ffffff" opacity="0.16">
+    <circle cx="120" cy="120" r="90"/>
+    <circle cx="1080" cy="540" r="120"/>
+    <circle cx="970" cy="130" r="42"/>
+  </g>
+</svg>

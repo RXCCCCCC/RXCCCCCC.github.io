@@ -1,7 +1,4 @@
-#page-header {
-  background: transparent !important;
-}
-
+/* ========== A. 首屏 hero 全屏化 ========== */
 #page-header.post-bg,
 #page-header.not-home-page {
   height: 280px !important;
@@ -12,8 +9,19 @@
   text-align: center;
 }
 
-#page-header #page-site-info {
-  top: 140px !important;
+#page-header.not-top-img {
+  height: 100vh !important;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+}
+
+#page-header.not-top-img #site-info {
+  position: static !important;
+  top: auto !important;
+  transform: translateY(-5vh);
 }
 
 @media screen and (max-width: 768px) {
@@ -25,8 +33,8 @@
     bottom: 10px !important;
   }
 
-  #page-header #page-site-info {
-    top: 100px !important;
+  #page-header.not-top-img {
+    min-height: 100vh;
   }
 }
 
@@ -70,4 +78,377 @@
 [data-theme='dark'] #footer-wrap,
 [data-theme='dark'] #footer-wrap a {
   color: var(--light-grey);
+}
+
+/* 下滑箭头指示器 */
+#scroll-down {
+  cursor: pointer;
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--font-color);
+  font-size: 2rem;
+  animation: scroll-down-arrow 1.5s ease-in-out infinite;
+  z-index: 2;
+  transition: all 0.3s;
+}
+
+#scroll-down:hover {
+  transform: translateX(-50%) translateY(5px);
+}
+
+@keyframes scroll-down-arrow {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(10px);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  #scroll-down {
+    bottom: 20px;
+    font-size: 1.5rem;
+  }
+}
+
+/* ========== C. 全站基础精致化 ========== */
+
+/* 卡片毛玻璃 + 悬浮动效 */
+#aside-content .card-widget,
+#recent-posts > .recent-post-item,
+.layout > div:first-child:not(.recent-posts) {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme='dark'] #aside-content .card-widget,
+[data-theme='dark'] #recent-posts > .recent-post-item,
+[data-theme='dark'] .layout > div:first-child:not(.recent-posts) {
+  background: rgba(18, 18, 18, 0.75) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+#recent-posts > .recent-post-item:hover,
+#aside-content .card-widget:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] #recent-posts > .recent-post-item:hover,
+[data-theme='dark'] #aside-content .card-widget:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* 导航栏滚动模糊 */
+#nav {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* 导航栏：粉色磨砂玻璃质感（覆盖主题白色） */
+#nav,
+#page-header.nav-fixed #nav,
+#page-header.fixed #nav,
+#page-header.not-top-img #nav {
+  background: linear-gradient(180deg, rgba(255, 214, 231, 0.82), rgba(255, 192, 220, 0.78)) !important;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 4px 20px rgba(255, 130, 180, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+[data-theme='dark'] #nav,
+[data-theme='dark'] #page-header.nav-fixed #nav,
+[data-theme='dark'] #page-header.fixed #nav,
+[data-theme='dark'] #page-header.not-top-img #nav {
+  background: linear-gradient(180deg, rgba(80, 30, 55, 0.75), rgba(50, 20, 45, 0.7)) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 180, 210, 0.15) !important;
+}
+
+/* 头像 hover 旋转（无光环） */
+#aside-content .card-author img.avatar-img {
+  transition: transform 0.6s ease;
+  position: relative;
+}
+
+#aside-content .card-author:hover img.avatar-img {
+  transform: rotate(360deg);
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(185, 100, 32, 0.4);
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(185, 100, 32, 0.7);
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(91, 140, 255, 0.4);
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(91, 140, 255, 0.7);
+}
+
+/* ========== 首屏打字机字幕：渐变+发光 ========== */
+#site-info #site-subtitle {
+  font-size: 1.35rem;
+}
+
+#site-info #site-subtitle,
+#site-info #site-subtitle #subtitle {
+  background: linear-gradient(90deg, #ffd6e7, #c4b5fd, #93c5fd, #ffd6e7);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: subtitle-gradient-flow 8s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(196, 181, 253, 0.8)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+#site-info #site-subtitle .typed-cursor {
+  color: #ffd6e7;
+  -webkit-text-fill-color: #ffd6e7;
+  filter: none;
+}
+
+@keyframes subtitle-gradient-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* ========== 音乐播放器：左侧垂直居中（不参与拖动，保留标签栏交互） ========== */
+.aplayer.aplayer-fixed {
+  left: 24px !important;
+  right: auto !important;
+  top: calc(50% - 33px) !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: 99999 !important;
+  margin: 0 !important;
+  pointer-events: auto !important;
+}
+
+/* 迷你态只显示封面图标。 */
+.aplayer.aplayer-fixed.aplayer-narrow {
+  width: 66px !important;
+  height: 0 !important;
+  max-width: 66px !important;
+  overflow: visible !important;
+}
+
+.aplayer.aplayer-fixed.aplayer-narrow .aplayer-body {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: 66px !important;
+  height: 66px !important;
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+.aplayer.aplayer-fixed.aplayer-narrow .aplayer-pic {
+  width: 66px !important;
+  height: 66px !important;
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  background-color: rgba(255, 154, 196, 0.25) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(255, 121, 198, 0.35);
+}
+
+.aplayer.aplayer-fixed.aplayer-narrow .aplayer-miniswitcher {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 100000 !important;
+}
+
+/* 展开态恢复完整歌曲详情和可点击列表。 */
+.aplayer.aplayer-fixed:not(.aplayer-narrow) {
+  width: min(400px, calc(100vw - 48px)) !important;
+  max-width: calc(100vw - 48px) !important;
+}
+
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-body {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 66px !important;
+  z-index: 99999 !important;
+}
+
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list {
+  width: 100% !important;
+  max-height: min(50vh, 420px) !important;
+}
+
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list li {
+  display: flex !important;
+  align-items: center;
+}
+
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list-author {
+  flex: 0 1 34%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 768px) {
+  .aplayer.aplayer-fixed {
+    left: 12px !important;
+    top: calc(50% - 33px) !important;
+    transform: none !important;
+  }
+
+  .aplayer.aplayer-fixed:not(.aplayer-narrow) {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+
+/* 看板娘拖动态光标 */
+.l2d-draggable-stage,
+.l2d-draggable-stage canvas {
+  cursor: grab !important;
+  pointer-events: auto !important;
+}
+.l2d-draggable-stage:active,
+.l2d-draggable-stage:active canvas {
+  cursor: grabbing !important;
+}
+
+/* OhMyLive2D：仅保留模型舞台，隐藏气泡、状态条和菜单。 */
+#oml2d-tips,
+#oml2d-status-bar,
+#oml2d-menus {
+  display: none !important;
+}
+
+#oml2d-stage,
+#oml2d-stage canvas {
+  pointer-events: auto !important;
+}
+
+#oml2d-stage {
+  left: 0 !important;
+  right: auto !important;
+  bottom: 0 !important;
+}
+
+/* ========== 音乐播放器歌词放大 ========== */
+.aplayer .aplayer-lrc {
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+}
+
+.aplayer .aplayer-lrc p {
+  font-size: 16px !important;
+  margin: 4px 0 !important;
+}
+
+.aplayer .aplayer-lrc p.aplayer-lrc-current {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #ff79c6 !important;
+  text-shadow: 0 0 8px rgba(255, 121, 198, 0.6);
+}
+
+/* ========== 二次元梦幻加载界面（覆写主题默认样式） ========== */
+#loading-box .loading-left-bg,
+#loading-box .loading-right-bg {
+  background: linear-gradient(135deg, #ffd6e7 0%, #e6d5ff 50%, #d0e8ff 100%) !important;
+}
+
+[data-theme='dark'] #loading-box .loading-left-bg,
+[data-theme='dark'] #loading-box .loading-right-bg {
+  background: linear-gradient(135deg, #2a1b3d 0%, #1b2a4a 100%) !important;
+}
+
+/* 魔法阵：PC 上下占满但留边，手机左右占满但留边 */
+#loading-box .spinner-box .configure-border-1,
+#loading-box .spinner-box .configure-border-2 {
+  width: min(70vh, 70vw) !important;
+  height: min(70vh, 70vw) !important;
+  border-radius: 50% !important;
+  background: linear-gradient(45deg, #ff9ac4, #c490ff) !important;
+  box-shadow: 0 0 25px rgba(255, 154, 196, 0.8), 0 0 50px rgba(196, 144, 255, 0.4);
+}
+
+#loading-box .spinner-box .configure-border-2 {
+  background: linear-gradient(45deg, #90c8ff, #ffb3d9) !important;
+  box-shadow: 0 0 25px rgba(144, 200, 255, 0.8), 0 0 50px rgba(255, 179, 217, 0.4) !important;
+}
+
+/* 第二个环偏移量随尺寸缩放（原固定 -115px） */
+#loading-box .spinner-box .configure-border-2 {
+  left: calc(-1 * min(70vh, 70vw)) !important;
+}
+
+#loading-box .spinner-box .configure-core {
+  border-radius: 50%;
+  background: var(--preloader-bg);
+}
+
+/* 加载文字：隐藏原文案，显示"少女祈祷中…" */
+#loading-box .spinner-box .loading-word {
+  font-size: 0 !important;
+}
+
+#loading-box .spinner-box .loading-word::after {
+  content: '✦ 少女祈祷中… ✦';
+  font-size: clamp(16px, 3.5vw, 26px);
+  white-space: nowrap;
+  background: linear-gradient(90deg, #ff79c6, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: loading-word-breath 1.8s ease-in-out infinite;
+}
+
+@keyframes loading-word-breath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }

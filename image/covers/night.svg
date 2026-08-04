@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">夜空封面</title>
+  <desc id="desc">深色夜空、月亮和柔和星点</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f2027"/>
+      <stop offset="0.5" stop-color="#203a43"/>
+      <stop offset="1" stop-color="#2c5364"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d7e8ff"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="865" cy="180" r="92" fill="url(#moon)" opacity="0.92"/>
+  <circle cx="900" cy="150" r="92" fill="#203a43" opacity="0.38"/>
+  <g fill="#ffffff" opacity="0.75">
+    <circle cx="180" cy="145" r="5"/>
+    <circle cx="330" cy="95" r="4"/>
+    <circle cx="520" cy="175" r="6"/>
+    <circle cx="700" cy="92" r="4"/>
+    <circle cx="1040" cy="315" r="5"/>
+    <circle cx="250" cy="365" r="4"/>
+    <circle cx="585" cy="430" r="5"/>
+  </g>
+  <path d="M0 520 C190 465 330 555 510 505 S830 430 1200 485 L1200 675 L0 675 Z" fill="#09151d" opacity="0.5"/>
+</svg>
