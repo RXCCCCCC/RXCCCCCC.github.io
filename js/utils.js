@@ -14,46 +14,37 @@
       }
     },
 
-    throttle: (func, wait, options = {}) => {
-      let timeout, args
+    throttle: function (func, wait, options = {}) {
+      let timeout, context, args
       let previous = 0
 
       const later = () => {
         previous = options.leading === false ? 0 : new Date().getTime()
         timeout = null
-        func(...args)
-        if (!timeout) args = null
+        func.apply(context, args)
+        if (!timeout) context = args = null
       }
 
-      return (...params) => {
+      const throttled = (...params) => {
         const now = new Date().getTime()
         if (!previous && options.leading === false) previous = now
         const remaining = wait - (now - previous)
+        context = this
         args = params
-
         if (remaining <= 0 || remaining > wait) {
           if (timeout) {
             clearTimeout(timeout)
             timeout = null
           }
           previous = now
-          func(...args)
-          if (!timeout) args = null
+          func.apply(context, args)
+          if (!timeout) context = args = null
         } else if (!timeout && options.trailing !== false) {
           timeout = setTimeout(later, remaining)
         }
       }
-    },
 
-    rafThrottle: fn => {
-      let rafId = null
-      return (...args) => {
-        if (rafId) return
-        rafId = requestAnimationFrame(() => {
-          fn(...args)
-          rafId = null
-        })
-      }
+      return throttled
     },
 
     overflowPaddingR: {
@@ -63,20 +54,18 @@
         if (paddingRight > 0) {
           document.body.style.paddingRight = `${paddingRight}px`
           document.body.style.overflow = 'hidden'
-          const header = document.getElementById('page-header')
-          const menu = document.getElementById('menus')
-          if (header && menu && header.classList.contains('nav-fixed')) {
-            menu.style.paddingRight = `${paddingRight}px`
+          const menuElement = document.querySelector('#page-header.nav-fixed #menus')
+          if (menuElement) {
+            menuElement.style.paddingRight = `${paddingRight}px`
           }
         }
       },
       remove: () => {
         document.body.style.paddingRight = ''
         document.body.style.overflow = ''
-        const header = document.getElementById('page-header')
-        const menu = document.getElementById('menus')
-        if (header && menu && header.classList.contains('nav-fixed')) {
-          menu.style.paddingRight = ''
+        const menuElement = document.querySelector('#page-header.nav-fixed #menus')
+        if (menuElement) {
+          menuElement.style.paddingRight = ''
         }
       }
     },
@@ -117,7 +106,7 @@
 
     loadComment: (dom, callback) => {
       if ('IntersectionObserver' in window) {
-        const observerItem = new IntersectionObserver(entries => {
+        const observerItem = new IntersectionObserver((entries) => {
           if (entries[0].isIntersecting) {
             callback()
             observerItem.disconnect()
@@ -146,8 +135,7 @@
       const animate = currentTime => {
         const timeElapsed = currentTime - startTime
         const progress = Math.min(timeElapsed / time, 1)
-        const easedProgress = 1 - Math.pow(1 - progress, 4) // easeOutQuart
-        window.scrollTo(0, currentPos + (pos - currentPos) * easedProgress)
+        window.scrollTo(0, currentPos + (pos - currentPos) * progress)
         if (progress < 1) {
           requestAnimationFrame(animate)
         }
@@ -181,23 +169,27 @@
 
     isHidden: ele => ele.offsetHeight === 0 && ele.offsetWidth === 0,
 
-    getEleTop: ele => ele.getBoundingClientRect().top + window.scrollY,
+    getEleTop: ele => {
+      let actualTop = ele.offsetTop
+      let current = ele.offsetParent
+
+      while (current !== null) {
+        actualTop += current.offsetTop
+        current = current.offsetParent
+      }
+
+      return actualTop
+    },
 
     loadLightbox: ele => {
       const service = GLOBAL_CONFIG.lightbox
 
       if (service === 'medium_zoom') {
-        const zoom = window.mediumZoomInstance || (window.mediumZoomInstance = mediumZoom({ background: 'var(--zoom-bg)' }))
-        zoom.attach(ele)
-
-        btf.addGlobalFn('pjaxSendOnce', () => {
-          window.mediumZoomInstance && window.mediumZoomInstance.detach()
-        }, 'mediumZoom')
-        return
+        mediumZoom(ele, { background: 'var(--zoom-bg)' })
       }
 
       if (service === 'fancybox') {
-        ele.forEach(i => {
+        Array.from(ele).forEach(i => {
           if (i.parentNode.tagName !== 'A') {
             const dataSrc = i.dataset.lazySrc || i.src
             const dataCaption = i.title || i.alt || ''
@@ -206,73 +198,35 @@
         })
 
         if (!window.fancyboxRun) {
-          let options = ''
-          if (Fancybox.version < '6') {
-            options = {
-              Hash: false,
-              Thumbs: {
-                showOnStart: false
-              },
-              Images: {
-                Panzoom: {
-                  maxScale: 4
-                }
-              },
-              Carousel: {
-                transition: 'slide'
-              },
-              Toolbar: {
-                display: {
-                  left: ['infobar'],
-                  middle: [
-                    'zoomIn',
-                    'zoomOut',
-                    'toggle1to1',
-                    'rotateCCW',
-                    'rotateCW',
-                    'flipX',
-                    'flipY'
-                  ],
-                  right: ['slideshow', 'thumbs', 'close']
-                }
-              },
-              hideScrollbar: false
+          Fancybox.bind('[data-fancybox]', {
+            Hash: false,
+            Thumbs: {
+              showOnStart: false
+            },
+            Images: {
+              Panzoom: {
+                maxScale: 4
+              }
+            },
+            Carousel: {
+              transition: 'slide'
+            },
+            Toolbar: {
+              display: {
+                left: ['infobar'],
+                middle: [
+                  'zoomIn',
+                  'zoomOut',
+                  'toggle1to1',
+                  'rotateCCW',
+                  'rotateCW',
+                  'flipX',
+                  'flipY'
+                ],
+                right: ['slideshow', 'thumbs', 'close']
+              }
             }
-          } else {
-            options = {
-              Hash: false,
-              Carousel: {
-                transition: 'slide',
-                Thumbs: {
-                  showOnStart: false
-                },
-                Toolbar: {
-                  display: {
-                    left: ['counter'],
-                    middle: [
-                      'zoomIn',
-                      'zoomOut',
-                      'toggle1to1',
-                      'rotateCCW',
-                      'rotateCW',
-                      'flipX',
-                      'flipY',
-                      'reset'
-                    ],
-                    right: ['autoplay', 'thumbs', 'close']
-                  }
-                },
-                Zoomable: {
-                  Panzoom: {
-                    maxScale: 4
-                  }
-                }
-              },
-              hideScrollbar: false
-            }
-          }
-
-          Fancybox.bind('[data-fancybox]', options)
+          })
           window.fancyboxRun = true
         }
       }
@@ -306,41 +260,17 @@
     },
 
     getScrollPercent: (() => {
-      let cache = new WeakMap()
+      let docHeight, winHeight, headerHeight, contentMath
 
-      window.addEventListener('resize', () => {
-        cache = new WeakMap()
-      })
-
-      return (currentTop, ele, useDocHeight = ele === document.body) => {
-        const eleHeight = ele.clientHeight
-        const winHeight = window.innerHeight
-        const cacheData = cache.get(ele)
-        let data = cacheData
-
-        if (
-          !cacheData ||
-          cacheData.docHeight !== eleHeight ||
-          cacheData.winHeight !== winHeight ||
-          cacheData.useDocHeight !== useDocHeight
-        ) {
-          const headerHeight = ele.offsetTop
-          const contentMath = useDocHeight
-            ? Math.max(eleHeight - winHeight, document.documentElement.scrollHeight - winHeight)
-            : Math.max(eleHeight - winHeight, 1)
-
-          data = {
-            docHeight: eleHeight,
-            winHeight,
-            useDocHeight,
-            headerHeight,
-            contentMath
-          }
-
-          cache.set(ele, data)
+      return (currentTop, ele) => {
+        if (!docHeight || ele.clientHeight !== docHeight) {
+          docHeight = ele.clientHeight
+          winHeight = window.innerHeight
+          headerHeight = ele.offsetTop
+          contentMath = Math.max(docHeight - winHeight, document.documentElement.scrollHeight - winHeight)
         }
 
-        const scrollPercent = (currentTop - data.headerHeight) / data.contentMath
+        const scrollPercent = (currentTop - headerHeight) / contentMath
         return Math.max(0, Math.min(100, Math.round(scrollPercent * 100)))
       }
     })(),
