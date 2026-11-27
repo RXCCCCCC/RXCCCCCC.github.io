@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>RXCCCCCC</title>
   <icon>https://blog.rxcccccc.icu/icon.png</icon>
-  <subtitle>1?5!</subtitle>
+  <subtitle>Explore · Learn · Create</subtitle>
   <link href="https://blog.rxcccccc.icu/atom.xml" rel="self"/>
   
   <link href="https://blog.rxcccccc.icu/"/>
-  <updated>2026-03-11T09:03:31.406Z</updated>
+  <updated>2026-11-27T07:50:28.978Z</updated>
   <id>https://blog.rxcccccc.icu/</id>
   
   <author>
@@ -21,19 +21,21 @@
     <link href="https://blog.rxcccccc.icu/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/"/>
     <id>https://blog.rxcccccc.icu/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/</id>
     <published>2025-11-06T07:55:45.000Z</published>
-    <updated>2026-03-11T09:03:31.406Z</updated>
+    <updated>2026-11-27T07:50:28.978Z</updated>
     
     
-      
-      
-        
-        
-    <summary type="html">&lt;h1 id=&quot;高数&quot;&gt;&lt;a href=&quot;#高数&quot; class=&quot;headerlink&quot; title=&quot;高数&quot;&gt;&lt;/a&gt;高数&lt;/h1&gt;&lt;p&gt;&lt;img</summary>
-        
-      
+    <summary type="html">记录高等数学、线性代数、矩阵求导和概率基础的学习笔记。</summary>
     
     
     
+    <category term="数学基础" scheme="https://blog.rxcccccc.icu/categories/%E6%95%B0%E5%AD%A6%E5%9F%BA%E7%A1%80/"/>
+    
+    
+    <category term="线性代数" scheme="https://blog.rxcccccc.icu/tags/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/"/>
+    
+    <category term="矩阵求导" scheme="https://blog.rxcccccc.icu/tags/%E7%9F%A9%E9%98%B5%E6%B1%82%E5%AF%BC/"/>
+    
+    <category term="概率统计" scheme="https://blog.rxcccccc.icu/tags/%E6%A6%82%E7%8E%87%E7%BB%9F%E8%AE%A1/"/>
     
   </entry>
   
@@ -42,19 +44,21 @@
     <link href="https://blog.rxcccccc.icu/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/"/>
     <id>https://blog.rxcccccc.icu/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/</id>
     <published>2025-07-25T04:37:19.000Z</published>
-    <updated>2026-05-16T04:48:49.437Z</updated>
+    <updated>2026-11-27T07:50:28.979Z</updated>
     
     
-      
-      
-        
-        
-    <summary type="html">&lt;h1 id=&quot;小知识点&quot;&gt;&lt;a href=&quot;#小知识点&quot; class=&quot;headerlink&quot; title=&quot;小知识点&quot;&gt;&lt;/a&gt;小知识点&lt;/h1&gt;&lt;h2 id=&quot;AI-Native&quot;&gt;&lt;a href=&quot;#AI-Native&quot; class=&quot;headerlink&quot;</summary>
-        
-      
+    <summary type="html">持续整理计算机科学、人工智能、网络与工程工具相关的概念。</summary>
     
     
     
+    <category term="计算机科学" scheme="https://blog.rxcccccc.icu/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%A7%91%E5%AD%A6/"/>
+    
+    
+    <category term="人工智能" scheme="https://blog.rxcccccc.icu/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"/>
+    
+    <category term="计算机基础" scheme="https://blog.rxcccccc.icu/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/"/>
+    
+    <category term="MCP" scheme="https://blog.rxcccccc.icu/tags/MCP/"/>
     
   </entry>
   
@@ -63,21 +67,21 @@
     <link href="https://blog.rxcccccc.icu/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/"/>
     <id>https://blog.rxcccccc.icu/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/</id>
     <published>2025-04-05T04:01:34.000Z</published>
-    <updated>2025-12-03T06:34:21.244Z</updated>
+    <updated>2026-11-27T07:50:28.972Z</updated>
     
     
-      
-      
-        
-        
-    <summary type="html">&lt;p&gt;为临时需要再搭建环境时做一个一个备忘&lt;/p&gt;
-&lt;p&gt;记得先切换电脑自带的快捷键,如切换&lt;strong&gt;语言标点&lt;/strong&gt;&lt;/p&gt;
-&lt;h1 id=&quot;c-类型&quot;&gt;&lt;a href=&quot;#c-类型&quot; class=&quot;headerlink&quot;</summary>
-        
-      
+    <summary type="html">关于编译器、开发环境与调试工具的个人配置备忘。</summary>
     
     
     
+    <category term="工程实践" scheme="https://blog.rxcccccc.icu/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/"/>
+    
+    
+    <category term="C++" scheme="https://blog.rxcccccc.icu/tags/C/"/>
+    
+    <category term="开发环境" scheme="https://blog.rxcccccc.icu/tags/%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83/"/>
+    
+    <category term="工具配置" scheme="https://blog.rxcccccc.icu/tags/%E5%B7%A5%E5%85%B7%E9%85%8D%E7%BD%AE/"/>
     
   </entry>
   
@@ -86,20 +90,21 @@
     <link href="https://blog.rxcccccc.icu/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/"/>
     <id>https://blog.rxcccccc.icu/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/</id>
     <published>2025-03-17T10:04:06.000Z</published>
-    <updated>2025-03-23T13:14:26.272Z</updated>
+    <updated>2026-11-27T07:50:28.972Z</updated>
     
     
-      
-      
-        
-        
-    <summary type="html">&lt;p&gt;[toc]&lt;/p&gt;
-&lt;h1 id=&quot;算法学习方面&quot;&gt;&lt;a href=&quot;#算法学习方面&quot; class=&quot;headerlink&quot;</summary>
-        
-      
+    <summary type="html">早期算法学习与编程实践中的简短记录。</summary>
     
     
     
+    <category term="学习随笔" scheme="https://blog.rxcccccc.icu/categories/%E5%AD%A6%E4%B9%A0%E9%9A%8F%E7%AC%94/"/>
+    
+    
+    <category term="C++" scheme="https://blog.rxcccccc.icu/tags/C/"/>
+    
+    <category term="算法" scheme="https://blog.rxcccccc.icu/tags/%E7%AE%97%E6%B3%95/"/>
+    
+    <category term="学习笔记" scheme="https://blog.rxcccccc.icu/tags/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
     
   </entry>
   

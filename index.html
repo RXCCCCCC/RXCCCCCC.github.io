@@ -1,58 +1,113 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>RXCCCCCC - 1?5!</title><meta name="author" content="RXCCCCCC"><meta name="copyright" content="RXCCCCCC"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="哦哦哦哦哦哦耶">
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>RXCCCCCC - Explore · Learn · Create</title><meta name="author" content="RXCCCCCC"><meta name="copyright" content="RXCCCCCC"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="记录人工智能、计算机科学、工程实践与生活。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="RXCCCCCC">
 <meta property="og:url" content="https://blog.rxcccccc.icu/index.html">
 <meta property="og:site_name" content="RXCCCCCC">
-<meta property="og:description" content="哦哦哦哦哦哦耶">
+<meta property="og:description" content="记录人工智能、计算机科学、工程实践与生活。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://blog.rxcccccc.icu/image/avatar.jpg">
 <meta property="article:author" content="RXCCCCCC">
+<meta property="article:tag" content="人工智能, 多模态, 生成模型, 计算机科学, 软件工程, 个人博客">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://blog.rxcccccc.icu/image/avatar.jpg"><link rel="shortcut icon" href="/image/avatar.jpg"><link rel="canonical" href="https://blog.rxcccccc.icu/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
+<meta name="twitter:image" content="https://blog.rxcccccc.icu/image/avatar.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "RXCCCCCC",
+  "alternateName": [
+    "Explore · Learn · Create",
+    "blog.rxcccccc.icu"
+  ],
+  "url": "https://blog.rxcccccc.icu/"
+}</script><link rel="shortcut icon" href="/image/avatar.jpg"><link rel="canonical" href="https://blog.rxcccccc.icu/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="preconnect" href="//busuanzi.ibruce.info"><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
     (() => {
       
     const saveToLocal = {
       set: (key, value, ttl) => {
-        if (!ttl) return
-        const expiry = Date.now() + ttl * 86400000
-        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
       },
       get: key => {
         const itemStr = localStorage.getItem(key)
-        if (!itemStr) return undefined
-        const { value, expiry } = JSON.parse(itemStr)
-        if (Date.now() > expiry) {
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
           localStorage.removeItem(key)
-          return undefined
         }
-        return value
       }
     }
 
+    const scriptCache = new Map()
+    const cssCache = new Map()
     window.btf = {
       saveToLocal,
-      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
-        const script = document.createElement('script')
-        script.src = url
-        script.async = true
-        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
-        script.onload = script.onreadystatechange = () => {
-          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
         }
-        script.onerror = reject
-        document.head.appendChild(script)
-      }),
-      getCSS: (url, id) => new Promise((resolve, reject) => {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = url
-        if (id) link.id = id
-        link.onload = link.onreadystatechange = () => {
-          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
         }
-        link.onerror = reject
-        document.head.appendChild(link)
-      }),
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
       addGlobalFn: (key, fn, name = false, parent = window) => {
         if (!true && key.startsWith('pjax')) return
         const globalFn = parent.globalFn || {}
@@ -63,16 +118,17 @@
     }
   
       
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
       const activateDarkMode = () => {
-        document.documentElement.setAttribute('data-theme', 'dark')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
         }
       }
       const activateLightMode = () => {
-        document.documentElement.setAttribute('data-theme', 'light')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
         }
       }
 
@@ -81,7 +137,30 @@
 
       const theme = saveToLocal.get('theme')
     
-          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
         
       
       const asideStatus = saveToLocal.get('aside-status')
@@ -101,7 +180,7 @@
   </script><script>const GLOBAL_CONFIG = {
   root: '/',
   algolia: undefined,
-  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
   translate: undefined,
   highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
   copy: {
@@ -135,18 +214,19 @@
     toc: true,
     rightside: true,
   },
-  autoDarkmode: false
+  autoDarkmode: true
 }</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
   title: 'RXCCCCCC',
   isHighlightShrink: false,
   isToc: false,
   pageType: 'home'
-}</script><link rel="stylesheet" href="/css/transpancy.css"><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="RXCCCCCC" type="application/atom+xml">
+}</script><link rel="stylesheet" href="/css/custom.css"><link rel="stylesheet" href="/css/blog-theme.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="RXCCCCCC" type="application/atom+xml">
 </head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
   const $loadingBox = document.getElementById('loading-box')
   const $body = document.body
   const preloader = {
     endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
       $body.style.overflow = ''
       $loadingBox.classList.add('loaded')
     },
@@ -157,18 +237,25 @@
   }
 
   preloader.initLoading()
-  window.addEventListener('load', preloader.endLoading)
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
 
   if (true) {
     btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
     btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
   }
-})()</script><div id="web_bg" style="background-image: url(https://t.alcy.cc/ycy);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/image/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">0</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 博客の时间线</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友人帐</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-gamepad"></i><span> 游戏</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/game/word-games"><i class="fa-fw fas fa-font"></i><span> wordle游戏</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="full_page" id="page-header" style="background: transparent;"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/image/avatar.jpg" alt="Logo"><span class="site-name">RXCCCCCC</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 博客の时间线</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友人帐</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-gamepad"></i><span> 游戏</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/game/word-games"><i class="fa-fw fas fa-font"></i><span> wordle游戏</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="site-info"><h1 id="site-title">RXCCCCCC</h1><div id="site-subtitle"><span id="subtitle"></span></div><div id="site_social_icons"><a class="social-icon" href="https://github.com/RXCCCCCC" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://rxcccccc.github.io/atom.xml" target="_blank" title="Rss"><i class="fas fa-rss"></i></a></div></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="post_cover left"><a href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识("><img class="post-bg" src="https://t.alcy.cc/ycy" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="考完还得记的数学知识("></a></div><div class="recent-post-info"><a class="article-title" href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识(">考完还得记的数学知识(</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-11-06T07:55:45.000Z" title="发表于 2025-11-06 15:55:45">2025-11-06</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/#post-comment"><span class="waline-comment-count" data-path="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">高数 线代基础[《线性代数》总复习要点、公式、重要结论与重点释疑_线性代数知识点总结及公式-CSDN博客](https://blog.csdn.net/love502504065/article/details/103983097#:~:text=本文提供《线性代数》总复习要点、公式、重要结论及释疑，配套同济版教材，由武汉大学黄正华老师整理，适合学习交流。 本文内容 配套教材：同济版：线性代数 (第五版)，,来源于 武汉大学数学与统计学院信息与计算科学系黄正华 老师个人网页，分享仅供学习参考交流，相关课程更多内容通过黄老师个人网站获取，网址： http%3A%2F%2Faff.whu.edu.cn%2Fhuangzh) 求逆矩阵:矩阵逆的三种求法-CSDN博客 矩阵论矩阵求导的本质与分子布局、分母布局的本质（矩阵求导——本质篇） - 知乎用户5heCTT的文章 - 知乎https://zhuanlan.zhihu.com/p/263777564 矩阵求导公式的数学推导（矩阵求导——基础篇） - 知乎用户5heCTT的文章 -...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充"><img class="post-bg" src="https://t.alcy.cc/moe" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计科相关自感知识点的一个一个补充"></a></div><div class="recent-post-info"><a class="article-title" href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充">计科相关自感知识点的一个一个补充</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-07-25T04:37:19.000Z" title="发表于 2025-07-25 12:37:19">2025-07-25</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/#post-comment"><span class="waline-comment-count" data-path="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">小知识点AI Native“AI Native”（AI 原生）是当下科技界最火热的词汇之一。简单来说，如果说“Cloud Native（云原生）”是指从第一天起就为云环境而生、在云上构建的应用；那么“AI Native”就是指从诞生之初，就将人工智能（尤其是大模型）作为核心引擎和底层架构来设计的系统或应用。 为了让你更好地理解这个概念，我们可以把它拆解成几个核心维度来看。 1. 核心理念：从“AI+”到“AI First”过去几年，我们听到更多的是“AI+”或者“Embedding AI（嵌入式 AI）”。这种模式下，软件的核心逻辑依然是传统的代码和规则，AI 只是一个被额外添加进去的“功能组件”（比如在一个传统的办公软件里加一个“AI 帮我润色”的按钮）。 而 AI Native 强调的是“AI First（AI 优先）”。这意味着在系统设计的图纸阶段，AI 就是绝对的主角。软件的架构、业务流程、数据流转，全部都是围绕着“如何最大化发挥 AI 的能力”来构建的。如果没有了 AI，这个应用甚至根本无法成立。 2. AI Native 的四大核心特征一个真正的 AI Native...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘"><img class="post-bg" src="https://t.alcy.cc/ai" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="搭建环境做一个一个备忘"></a></div><div class="recent-post-info"><a class="article-title" href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘">搭建环境做一个一个备忘</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-04-05T04:01:34.000Z" title="发表于 2025-04-05 12:01:34">2025-04-05</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/#post-comment"><span class="waline-comment-count" data-path="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">为临时需要再搭建环境时做一个一个备忘 记得先切换电脑自带的快捷键,如切换语言标点 c++类型关于GCCC++11完全支持 从GCC4.8.1版本完全支持 -std&#x3D;c++11 or std&#x3D;gnu++11 C++14完全支持 从GCC6.1版本开始完全支持，从6.1-10(包括)的默认模式 -std&#x3D;c++14 or std&#x3D;gnu++14 C++17完全支持 从GCC 5版本开始支持，到GCC 7版本已完全支持，是GCC 11到13版本的默认模式 -std&#x3D;c++17 or std&#x3D;gnu++17 C++17完全支持 从GCC 5版本开始支持，到GCC 7版本已完全支持，是GCC 11到13版本的默认模式 -std&#x3D;c++17 or std&#x3D;gnu++17 C++20 未完全支持 从GCC 8版本开始支持 -std&#x3D;c++20 or std&#x3D;gnu++20（GCC...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事"><img class="post-bg" src="https://t.alcy.cc/ycy" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="唐b杂事"></a></div><div class="recent-post-info"><a class="article-title" href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事">唐b杂事</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-03-17T10:04:06.000Z" title="发表于 2025-03-17 18:04:06">2025-03-17</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/#post-comment"><span class="waline-comment-count" data-path="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">[toc] 算法学习方面1.vscode调试跟coderunner插件配置文件是分开来的,要想用vscode自带调试设置为c++20,必须在tasks.json文件中的args里面添加一个”-std&#x3D;c++2a”,(注意逗号,双引号和a). 2.玛德用宏定义(纯文本替换卧槽忘了运算顺序)被干死了,再用宏定义我就是煞笔. </div></div></div></div><nav id="pagination"><div class="pagination"><span class="page-number current">1</span></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/image/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">RXCCCCCC</div><div class="author-info-description">哦哦哦哦哦哦耶</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">0</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/RXCCCCCC"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/RXCCCCCC" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://rxcccccc.github.io/atom.xml" target="_blank" title="Rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">孩子搭着玩的一个半成品,总能碰到好多常人碰不到的问题又解决不了,所以就成现在这样了(</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识("><img src="https://t.alcy.cc/ycy" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="考完还得记的数学知识("/></a><div class="content"><a class="title" href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识(">考完还得记的数学知识(</a><time datetime="2025-11-06T07:55:45.000Z" title="发表于 2025-11-06 15:55:45">2025-11-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充"><img src="https://t.alcy.cc/moe" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计科相关自感知识点的一个一个补充"/></a><div class="content"><a class="title" href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充">计科相关自感知识点的一个一个补充</a><time datetime="2025-07-25T04:37:19.000Z" title="发表于 2025-07-25 12:37:19">2025-07-25</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘"><img src="https://t.alcy.cc/ai" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="搭建环境做一个一个备忘"/></a><div class="content"><a class="title" href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘">搭建环境做一个一个备忘</a><time datetime="2025-04-05T04:01:34.000Z" title="发表于 2025-04-05 12:01:34">2025-04-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事"><img src="https://t.alcy.cc/ycy" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="唐b杂事"/></a><div class="content"><a class="title" href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事">唐b杂事</a><time datetime="2025-03-17T10:04:06.000Z" title="发表于 2025-03-17 18:04:06">2025-03-17</time></div></div></div></div><div class="card-widget" id="card-newest-comments"><div class="item-headline"><i class="fas fa-comment-dots"></i><span>最新评论</span></div><div class="aside-list"><span>加载中...</span></div></div><div class="card-widget card-archives">
-    <div class="item-headline">
-      <i class="fas fa-archive"></i>
-      <span>归档</span>
-      
-    </div>
+})()</script><div class="bg-animation" id="web_bg" style="background-image: url(/image/wallpapers/light-01.svg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/image/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading="lazy"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-book-open"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间线</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw fas fa-code"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友人帐</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-gamepad"></i><span> 游戏</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/game/word-games/"><i class="fa-fw fas fa-font"></i><span> Wordle</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于我</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="full_page" id="page-header" style="background: transparent;"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/image/avatar.jpg" alt="Logo" loading="lazy"><span class="site-name">RXCCCCCC</span></a><select id="blog-theme-choice" class="blog-theme-choice" aria-label="配色主题"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-book-open"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间线</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw fas fa-code"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友人帐</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-gamepad"></i><span> 游戏</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/game/word-games/"><i class="fa-fw fas fa-font"></i><span> Wordle</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于我</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="site-info"><p class="blog-hero-kicker">✦ WELCOME TO MY WORLD ✦</p><h1 id="site-title">RXCCCCCC</h1><div id="site-subtitle"><span id="subtitle">Explore · Learn · Create</span></div><div id="site_social_icons"><a class="social-icon" href="https://github.com/RXCCCCCC" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="/atom.xml" target="_blank" title="RSS"><i class="fas fa-rss"></i></a><a class="social-icon" href="mailto:xiongchao.rao@gmail.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div><div class="blog-hero-actions"><a class="blog-primary-link" href="#recent-posts">阅读文章</a><a class="blog-secondary-link" href="/about/">关于我</a></div></div><div id="scroll-down" role="button" tabindex="0" aria-label="向下浏览文章"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><section class="blog-intro blog-panel"><img src="/image/avatar.jpg" alt="" width="64" height="64" loading="lazy"><div><p class="blog-card-kicker">HELLO, WORLD</p><h2>你好，欢迎来到我的博客</h2><p>大连理工大学软件工程本科生，记录 AI、技术探索、项目实践与生活。</p><a class="blog-card-link" href="/about/">认识我 ↗</a></div></section><section class="blog-topics blog-panel"><div class="blog-section-title"><h2>探索专题</h2><a href="/categories/">全部分类 ↗</a></div><div class="blog-topic-grid"><a class="blog-topic-card" href="/categories/学习随笔/"><i class="fas fa-book-open" aria-hidden="true"></i><strong>学习随笔</strong><span>1 篇文章</span></a><a class="blog-topic-card" href="/categories/工程实践/"><i class="fas fa-terminal" aria-hidden="true"></i><strong>工程实践</strong><span>1 篇文章</span></a><a class="blog-topic-card" href="/categories/数学基础/"><i class="fas fa-square-root-alt" aria-hidden="true"></i><strong>数学基础</strong><span>1 篇文章</span></a><a class="blog-topic-card" href="/categories/计算机科学/"><i class="fas fa-laptop-code" aria-hidden="true"></i><strong>计算机科学</strong><span>1 篇文章</span></a></div></section><div class="blog-section-title blog-latest-title"><h2>最新文章</h2><a href="/archives/">时间线 ↗</a></div><div class="recent-post-items"><div class="recent-post-item"><div class="post_cover left"><a href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识("><img class="post-bg" src="/image/covers/memory.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="考完还得记的数学知识(" loading="lazy"></a></div><div class="recent-post-info"><a class="article-title" href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识(">考完还得记的数学知识(</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-11-06T07:55:45.000Z" title="发表于 2025-11-06 15:55:45">2025-11-06</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%95%B0%E5%AD%A6%E5%9F%BA%E7%A1%80/">数学基础</a></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/#post-comment"><span class="waline-comment-count" data-path="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">高数 线代基础[《线性代数》总复习要点、公式、重要结论与重点释疑_线性代数知识点总结及公式-CSDN博客](https://blog.csdn.net/love502504065/article/details/103983097#:~:text=本文提供《线性代数》总复习要点、公式、重要结论及释疑，配套同济版教材，由武汉大学黄正华老师整理，适合学习交流。 本文内容 配套教材：同济版：线性代数 (第五版)，,来源于 武汉大学数学与统计学院信息与计算科学系黄正华 老师个人网页，分享仅供学习参考交流，相关课程更多内容通过黄老师个人网站获取，网址： http%3A%2F%2Faff.whu.edu.cn%2Fhuangzh) 求逆矩阵:矩阵逆的三种求法-CSDN博客 矩阵论矩阵求导的本质与分子布局、分母布局的本质（矩阵求导——本质篇） - 知乎用户5heCTT的文章 - 知乎https://zhuanlan.zhihu.com/p/263777564 矩阵求导公式的数学推导（矩阵求导——基础篇） - 知乎用户5heCTT的文章 - 知乎https://zhuanlan.zhihu.co...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充"><img class="post-bg" src="/image/covers/night.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计科相关自感知识点的一个一个补充" loading="lazy"></a></div><div class="recent-post-info"><a class="article-title" href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充">计科相关自感知识点的一个一个补充</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-07-25T04:37:19.000Z" title="发表于 2025-07-25 12:37:19">2025-07-25</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%A7%91%E5%AD%A6/">计算机科学</a></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/#post-comment"><span class="waline-comment-count" data-path="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">小知识点AI Native“AI Native”（AI 原生）是当下科技界最火热的词汇之一。简单来说，如果说“Cloud Native（云原生）”是指从第一天起就为云环境而生、在云上构建的应用；那么“AI Native”就是指从诞生之初，就将人工智能（尤其是大模型）作为核心引擎和底层架构来设计的系统或应用。 为了让你更好地理解这个概念，我们可以把它拆解成几个核心维度来看。 1. 核心理念：从“AI+”到“AI First”过去几年，我们听到更多的是“AI+”或者“Embedding AI（嵌入式 AI）”。这种模式下，软件的核心逻辑依然是传统的代码和规则，AI 只是一个被额外添加进去的“功能组件”（比如在一个传统的办公软件里加一个“AI 帮我润色”的按钮）。 而 AI Native 强调的是“AI First（AI 优先）”。这意味着在系统设计的图纸阶段，AI 就是绝对的主角。软件的架构、业务流程、数据流转，全部都是围绕着“如何最大化发挥 AI 的能力”来构建的。如果没有了 AI，这个应用甚至根本无法成立。 2. AI Native 的四大核心特征一个真正的 AI Native ...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘"><img class="post-bg" src="/image/covers/code.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="搭建环境做一个一个备忘" loading="lazy"></a></div><div class="recent-post-info"><a class="article-title" href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘">搭建环境做一个一个备忘</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-04-05T04:01:34.000Z" title="发表于 2025-04-05 12:01:34">2025-04-05</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/">工程实践</a></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/#post-comment"><span class="waline-comment-count" data-path="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">为临时需要再搭建环境时做一个一个备忘 记得先切换电脑自带的快捷键,如切换语言标点 c++类型关于GCCC++11完全支持 从GCC4.8.1版本完全支持 -std=c++11 or std=gnu++11 C++14完全支持 从GCC6.1版本开始完全支持，从6.1-10(包括)的默认模式 -std=c++14 or std=gnu++14 C++17完全支持 从GCC 5版本开始支持，到GCC 7版本已完全支持，是GCC 11到13版本的默认模式 -std=c++17 or std=gnu++17 C++17完全支持 从GCC 5版本开始支持，到GCC 7版本已完全支持，是GCC 11到13版本的默认模式 -std=c++17 or std=gnu++17 C++20 未完全支持 从GCC 8版本开始支持 -std=c++20 or std=gnu++20（GCC 9以及之前版本使用**-std=c++2a**） CPH抓取洛谷题目需要右键选取LuoguProblemP...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事"><img class="post-bg" src="/image/covers/code.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="唐b杂事" loading="lazy"></a></div><div class="recent-post-info"><a class="article-title" href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事">唐b杂事</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-03-17T10:04:06.000Z" title="发表于 2025-03-17 18:04:06">2025-03-17</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%AD%A6%E4%B9%A0%E9%9A%8F%E7%AC%94/">学习随笔</a></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-comments"></i><a href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/#post-comment"><span class="waline-comment-count" data-path="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/"><i class="fa-solid fa-spinner fa-spin"></i></span></a><span class="article-meta-label"> 条评论</span></span></div><div class="content">[toc] 算法学习方面1.vscode调试跟coderunner插件配置文件是分开来的,要想用vscode自带调试设置为c++20,必须在tasks.json文件中的args里面添加一个”-std=c++2a”,(注意逗号,双引号和a). 2.玛德用宏定义(纯文本替换卧槽忘了运算顺序)被干死了,再用宏定义我就是煞笔. </div></div></div></div><section class="blog-project-section blog-panel"><div class="blog-section-title"><h2>个人项目</h2><a href="/projects/">查看全部 ↗</a></div><div class="blog-project-grid"><a class="blog-project-card" href="https://github.com/RXCCCCCC/lanxin-travelmate-aigc-2026" target="_blank" rel="noopener noreferrer"><div class="blog-card-kicker"><i class="fab fa-github"></i> 开源项目</div><h3>TravelMate</h3><p class="blog-card-subtitle">长期记忆驱动的 AI 旅行 Agent</p><p>结合 LangGraph 状态编排、结构化工具规划与人工确认记忆机制的旅行陪伴应用。</p><div class="blog-card-tags"><span>Python</span><span>LangGraph</span><span>FastAPI</span><span>Flutter</span></div><span class="blog-card-link">查看项目 <span aria-hidden="true">↗</span></span></a><a class="blog-project-card" href="https://github.com/RXCCCCCC/dlut-aigc-project" target="_blank" rel="noopener noreferrer"><div class="blog-card-kicker"><i class="fab fa-github"></i> 开源项目</div><h3>DLUT AIGC</h3><p class="blog-card-subtitle">多模态 3D 生成平台</p><p>接入文生与图生 3D 模型服务，支持在线交互式预览和生成结果管理。</p><div class="blog-card-tags"><span>Flask</span><span>Vue</span><span>Three.js</span></div><span class="blog-card-link">查看项目 <span aria-hidden="true">↗</span></span></a></div></section></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/image/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading="lazy"></div><div class="author-info-name">RXCCCCCC</div><div class="author-info-description">大连理工大学软件工程本科生 · AI 与计算机技术</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/RXCCCCCC"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/RXCCCCCC" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="/atom.xml" target="_blank" title="RSS"><i class="fas fa-rss"></i></a><a class="social-icon" href="mailto:xiongchao.rao@gmail.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到我的个人博客。这里记录学习、技术探索、项目实践与生活。</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识("><img src="/image/covers/memory.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="考完还得记的数学知识(" loading="lazy"></a><div class="content"><a class="title" href="/2025/11/06/%E8%80%83%E5%AE%8C%E8%BF%98%E5%BE%97%E8%AE%B0%E7%9A%84%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86/" title="考完还得记的数学知识(">考完还得记的数学知识(</a><time datetime="2025-11-06T07:55:45.000Z" title="发表于 2025-11-06 15:55:45">2025-11-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充"><img src="/image/covers/night.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计科相关自感知识点的一个一个补充" loading="lazy"></a><div class="content"><a class="title" href="/2025/07/25/%E8%AE%A1%E7%A7%91%E7%9B%B8%E5%85%B3%E8%87%AA%E6%84%9F%E7%9F%A5%E8%AF%86%E7%82%B9%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%80%E4%B8%AA%E8%A1%A5%E5%85%85/" title="计科相关自感知识点的一个一个补充">计科相关自感知识点的一个一个补充</a><time datetime="2025-07-25T04:37:19.000Z" title="发表于 2025-07-25 12:37:19">2025-07-25</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘"><img src="/image/covers/code.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="搭建环境做一个一个备忘" loading="lazy"></a><div class="content"><a class="title" href="/2025/04/05/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="搭建环境做一个一个备忘">搭建环境做一个一个备忘</a><time datetime="2025-04-05T04:01:34.000Z" title="发表于 2025-04-05 12:01:34">2025-04-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事"><img src="/image/covers/code.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="唐b杂事" loading="lazy"></a><div class="content"><a class="title" href="/2025/03/17/%E5%94%90b%E6%9D%82%E4%BA%8B/" title="唐b杂事">唐b杂事</a><time datetime="2025-03-17T10:04:06.000Z" title="发表于 2025-03-17 18:04:06">2025-03-17</time></div></div></div></div><div class="card-widget" id="card-newest-comments"><div class="item-headline"><i class="fas fa-comment-dots"></i><span>最新评论</span></div><div class="aside-list"><span>加载中...</span></div></div><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span></div>
+          <ul class="card-category-list" id="aside-cat-list">
+            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%AD%A6%E4%B9%A0%E9%9A%8F%E7%AC%94/"><span class="card-category-list-name">学习随笔</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/"><span class="card-category-list-name">工程实践</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%95%B0%E5%AD%A6%E5%9F%BA%E7%A1%80/"><span class="card-category-list-name">数学基础</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%A7%91%E5%AD%A6/"><span class="card-category-list-name">计算机科学</span><span class="card-category-list-count">1</span></a></li>
+          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/" style="font-size: 1.1em; color: #999">线性代数</a> <a href="/tags/%E5%B7%A5%E5%85%B7%E9%85%8D%E7%BD%AE/" style="font-size: 1.1em; color: #999">工具配置</a> <a href="/tags/%E7%9F%A9%E9%98%B5%E6%B1%82%E5%AF%BC/" style="font-size: 1.1em; color: #999">矩阵求导</a> <a href="/tags/%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83/" style="font-size: 1.1em; color: #999">开发环境</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" style="font-size: 1.1em; color: #999">计算机基础</a> <a href="/tags/%E7%AE%97%E6%B3%95/" style="font-size: 1.1em; color: #999">算法</a> <a href="/tags/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" style="font-size: 1.1em; color: #999">学习笔记</a> <a href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/" style="font-size: 1.1em; color: #999">人工智能</a> <a href="/tags/C/" style="font-size: 1.5em; color: #99a9bf">C++</a> <a href="/tags/%E6%A6%82%E7%8E%87%E7%BB%9F%E8%AE%A1/" style="font-size: 1.1em; color: #999">概率统计</a> <a href="/tags/MCP/" style="font-size: 1.1em; color: #999">MCP</a></div></div><div class="card-widget card-archives">
+    <div class="item-headline"><i class="fas fa-archive"></i><span>归档</span></div>
   
     <ul class="card-archive-list">
       
@@ -209,7 +296,7 @@
         </li>
       
     </ul>
-  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">4</div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">23.8k</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-07-30T16:16:41.243Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer" style="background: transparent;"><div id="footer-wrap"><div class="copyright">&copy;2025 - 2026 By RXCCCCCC</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><div class="js-pjax"><script>(() => {
+  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">4</div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">24290</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastpushdate="2026-11-27T07:50:50.726Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer" style="background: transparent;"><div class="footer-other"><div class="footer-copyright"><span class="copyright">©&nbsp;2025 - 2026 By RXCCCCCC</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><div class="js-pjax"><script>(() => {
   async function loadWaline () {
     try {
       const eleGroup = document.querySelectorAll('#recent-posts .waline-comment-count')
@@ -217,7 +304,7 @@
 
       const res = await fetch(`https://blogcomments-xi.vercel.app/api/comment?type=count&url=${keyArray}`, { method: 'GET' })
       const result = await res.json()
-      
+
       result.data.forEach((count, index) => {
         eleGroup[index].textContent = count
       })
@@ -227,70 +314,61 @@
   }
 
   window.pjax ? loadWaline() : window.addEventListener('load', loadWaline)
-})()</script><script>window.typedJSFn = {
-  init: str => {
-    window.typed = new Typed('#subtitle', Object.assign({
-      strings: str,
-      startDelay: 300,
-      typeSpeed: 150,
-      loop: true,
-      backSpeed: 50,
-    }, null))
-  },
-  run: subtitleType => {
-    if (true) {
-      if (typeof Typed === 'function') {
-        subtitleType()
-      } else {
-        btf.getScript('https://cdn.jsdelivr.net/npm/typed.js/dist/typed.umd.min.js').then(subtitleType)
-      }
+})()</script></div><script>window.newestComments = {
+  ready: fn => {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn, { once: true })
     } else {
-      subtitleType()
+      fn()
     }
-  }
-}
-btf.addGlobalFn('pjaxSendOnce', () => { typed.destroy() }, 'typedDestroy')
-</script><script>function subtitleType () {
-  if (true) {
-    typedJSFn.init(["No Game No Life","Aschento!"])
-  } else {
-    document.getElementById("subtitle").textContent = "No Game No Life"
-  }
-}
-typedJSFn.run(subtitleType)</script></div><script>window.newestComments = {
-  changeContent: content => {
-    if (content === '') return content
+  },
 
-    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
-    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
-    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
-    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
-    content = content.replace(/<[^>]+>/g, "") // remove html tag
+  escapeHtml: str => {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+  },
+
+  changeContent: content => {
+    if (!content) return ''
+
+    content = content.replace(/<img[^>]*>/gis, '[图片]') // replace image link
+    content = content.replace(/<pre><code>[\s\S]*?<\/pre>/gi, '[代码]') // replace code block
+    content = content.replace(/<a[^>]+?>[\s\S]*?<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<code[^>]*?>[\s\S]*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, '') // remove html tag
 
     if (content.length > 150) {
-      content = content.substring(0, 150) + '...'
+      content = Array.from(content).slice(0, 150).join('') + '...'
     }
+
     return content
   },
 
   generateHtml: (array, ele) => {
+    const { escapeHtml } = window.newestComments
     let result = ''
 
     if (array.length) {
-      for (let i = 0; i < array.length; i++) {
-        result += '<div class="aside-list-item">'
+      result = array.map(item => {
+        let html = '<div class="aside-list-item">'
 
-        if (true && array[i].avatar) {
+        if (true && item.avatar) {
           const imgAttr = 'src'
-          const lazyloadNative = ''
-          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+          const lazyloadNative = 'loading="lazy"'
+          html += `<a href="${escapeHtml(item.url)}" class="thumbnail"><img ${imgAttr}="${escapeHtml(item.avatar)}" alt="${escapeHtml(item.nick)}" ${lazyloadNative} loading='lazy'></a>`
         }
 
-        result += `<div class="content">
-        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
-        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        html += `<div class="content">
+        <a class="comment" href="${escapeHtml(item.url)}" title="${escapeHtml(item.content)}">${escapeHtml(item.content)}</a>
+        <div class="name"><span>${escapeHtml(item.nick)} / </span><time datetime="${escapeHtml(item.date)}">${btf.diffDate(item.date, true)}</time></div>
         </div></div>`
-      }
+
+        return html
+      }).join('')
     } else {
       result += '暂无评论'
     }
@@ -300,6 +378,21 @@ typedJSFn.run(subtitleType)</script></div><script>window.newestComments = {
     window.pjax && window.pjax.refresh(ele)
   },
 
+  fetchAndRender: (keyName, ele, getComment) => {
+    Promise.resolve(getComment(ele)).then(array => {
+      btf.saveToLocal.set(keyName, JSON.stringify(array), 10/(60*24))
+      newestComments.generateHtml(array, ele)
+    }).catch(e => {
+      console.error(e)
+      const data = btf.saveToLocal.get(keyName)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), ele)
+      } else {
+        ele.textContent = '无法获取评论，请确认相关配置是否正确'
+      }
+    })
+  },
+
   newestCommentInit: (name, getComment) => {
     const $dom = document.querySelector('#card-newest-comments .aside-list')
     if ($dom) {
@@ -307,7 +400,7 @@ typedJSFn.run(subtitleType)</script></div><script>window.newestComments = {
       if (data) {
         newestComments.generateHtml(JSON.parse(data), $dom)
       } else {
-        getComment($dom)
+        newestComments.fetchAndRender(name, $dom, getComment)
       }
     }
   },
@@ -316,58 +409,30 @@ typedJSFn.run(subtitleType)</script></div><script>window.newestComments = {
     newestComments.newestCommentInit(name, getComment)
     btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
   }
-}</script><script>window.addEventListener('load', () => {
+}</script><script>window.newestComments.ready(() => {
   const keyName = 'waline-newest-comments'
-  const { changeContent, generateHtml, run } = window.newestComments
+  const { changeContent, run } = window.newestComments
 
-  const getComment = async (ele) => {
-    try {
-      const res = await fetch('https://blogcomments-xi.vercel.app/api/comment?type=recent&count=6')
-      const result = await res.json()
-      const walineArray = result.data.map(e => {
-        return {
-          'content': changeContent(e.comment),
-          'avatar': e.avatar,
-          'nick': e.nick,
-          'url': e.url + '#' + e.objectId,
-          'date': e.time || e.insertedAt
-        }
-      })
-      btf.saveToLocal.set(keyName, JSON.stringify(walineArray), 10/(60*24))
-      generateHtml(walineArray, ele)
-    } catch (err) {
-      console.error(err)
-      ele.textContent= "无法获取评论，请确认相关配置是否正确"
-    }
+  const getComment = async () => {
+    const res = await fetch('https://blogcomments-xi.vercel.app/api/comment?type=recent&count=6')
+    const result = await res.json()
+    return result.data.map(e => {
+      return {
+        'content': changeContent(e.comment),
+        'avatar': e.avatar,
+        'nick': e.nick,
+        'url': (e.url || '') + '#' + e.objectId,
+        'date': e.time || e.insertedAt
+      }
+    })
   }
 
   run(keyName, getComment)
-})</script><div class="aplayer no-destroy" data-server="netease" data-type="playlist" data-id="8614778847" data-fixed="true" data-mini="true" data-autoplay="false" data-loop="all" data-order="random" data-preload="none" data-volume="0.3" data-mutex="true"></div><script src="/js/music-enhance.js"></script><script src="/js/hitokoto-loop.js"></script><script src="/js/custom-hero.js"></script><script src="/js/seasonal-particles.js"></script><script src="/js/randomize-covers.js"></script><script src="/js/drag-enhance.js"></script><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="60" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
-POWERMODE.shake = true;
-POWERMODE.mobile = false;
-document.body.addEventListener('input', POWERMODE);
-</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/metingjs/dist/Meting.min.js"></script><script>(() => {
-  const destroyAplayer = () => {
-    if (window.aplayers) {
-      for (let i = 0; i < window.aplayers.length; i++) {
-        if (!window.aplayers[i].options.fixed) {
-          window.aplayers[i].destroy()
-        }
-      }
-    }
-  }
-
-  const runMetingJS = () => {
-    typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
-  }
-
-  btf.addGlobalFn('pjaxSend', destroyAplayer, 'destroyAplayer')
-  btf.addGlobalFn('pjaxComplete', loadMeting, 'runMetingJS')
-})()</script><script src="https://cdn.jsdelivr.net/npm/pjax/pjax.min.js"></script><script>(() => {
+})</script><div class="aplayer no-destroy" data-server="netease" data-type="playlist" data-id="8614778847" data-fixed="true" data-mini="true" data-autoplay="false" data-loop="all" data-order="random" data-preload="none" data-volume="0.3" data-mutex="true"></div><script src="/js/blog-shell.js" defer=""></script><script src="/js/blog-widgets.js" defer=""></script><script src="https://cdn.jsdelivr.net/npm/pjax/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
   const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
 
   window.pjax = new Pjax({
-    elements: 'a:not([target="_blank"]):not([href="/game/"])',
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/game/"])',
     selectors: pjaxSelectors,
     cacheBust: false,
     analytics: false,
@@ -376,7 +441,13 @@ document.body.addEventListener('input', POWERMODE);
 
   const triggerPjaxFn = (val) => {
     if (!val) return
-    Object.values(val).forEach(fn => fn())
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
   }
 
   document.addEventListener('pjax:send', () => {
@@ -394,8 +465,9 @@ document.body.addEventListener('input', POWERMODE);
   document.addEventListener('pjax:complete', () => {
     btf.removeGlobalFnEvent('pjaxCompleteOnce')
     document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
       const newScript = document.createElement('script')
-      const content = item.text || item.textContent || item.innerHTML || ""
+      const content = item.text || item.textContent || ''
       Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
       newScript.appendChild(document.createTextNode(content))
       item.parentNode.replaceChild(newScript, item)
@@ -405,8 +477,13 @@ document.body.addEventListener('input', POWERMODE);
   })
 
   document.addEventListener('pjax:error', e => {
-    if (e.request.status === 404) {
-      pjax.loadUrl('/404.html')
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
     }
   })
-})()</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --><script data-pjax src="/pluginsSrc/oh-my-live2d/dist/index.min.js"></script><script>const oml2d = OML2D.loadOml2d({dockedPosition:"left",mobileDisplay:true,sayHello:false,transitionTime:0,statusBar:{"disable":true},models:[{"name":"miku-collabo","path":"/live2d/sekai/miku-collabo/21miku_collabo01_t2.model3.json","scale":0.08,"position":[0,0],"stageStyle":{"width":200,"height":280}}]});</script><!-- hexo injector body_end end --></body></html>
+})</script><script async="" data-pjax="" src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --><script data-pjax="" src="/pluginsSrc/oh-my-live2d/dist/index.min.js"></script><script>const oml2d = OML2D.loadOml2d({dockedPosition:"left",mobileDisplay:true,sayHello:false,transitionTime:0,statusBar:{"disable":true},models:[{"name":"miku-collabo","path":"/live2d/sekai/miku-collabo/21miku_collabo01_t2.model3.json","scale":0.08,"position":[0,0],"stageStyle":{"width":200,"height":280}}]});</script><!-- hexo injector body_end end --></body></html>
