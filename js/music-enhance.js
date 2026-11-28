@@ -22,3 +22,64 @@
 
   hookPlayer();
 })();
+
+// Keep the global APlayer registered when Butterfly runs Meting again on PJAX.
+// The old Meting build clears window.aplayers even for a mounted no-destroy player.
+(function () {
+  'use strict';
+  if (window.__rxMusicLifecycleGuard) return;
+  window.__rxMusicLifecycleGuard = true;
+
+  function isPersistent(player) {
+    return !!(player && player.options && player.options.fixed &&
+      player.container && player.container.isConnected &&
+      player.container.classList.contains('no-destroy'));
+  }
+
+  function installGuard() {
+    var hooks = window.globalFn && window.globalFn.pjaxComplete;
+    var original = hooks && hooks.runMetingJS;
+    if (typeof original !== 'function') return false;
+    if (original.__rxKeepFixed) return true;
+
+    function guardedMeting() {
+      var players = Array.isArray(window.aplayers) ? window.aplayers : [];
+      var persistent = players.filter(isPersistent);
+      var mounted = new Set(persistent.map(function (p) { return p.container; }));
+      var nodes = Array.from(document.querySelectorAll('.aplayer'));
+
+      // Nothing new to initialize on ordinary blog pages. Do not invoke the old
+      // Meting loader: it would discard the active fixed player's registry entry.
+      if (persistent.length && nodes.every(function (node) { return mounted.has(node); })) {
+        return;
+      }
+
+      // Preserve the original loader for future articles with their own players.
+      // Reattach the existing global instances if the loader reset its registry.
+      try {
+        return original.apply(this, arguments);
+      } finally {
+        if (persistent.length) {
+          var current = Array.isArray(window.aplayers) ? window.aplayers : [];
+          persistent.forEach(function (player) {
+            if (isPersistent(player) && current.indexOf(player) === -1) current.unshift(player);
+          });
+          window.aplayers = current;
+        }
+      }
+    }
+
+    guardedMeting.__rxKeepFixed = true;
+    hooks.runMetingJS = guardedMeting;
+    return true;
+  }
+
+  // This script precedes Meting and the theme's callback registration.
+  // Install after the initial document has been parsed, before PJAX navigation.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installGuard, { once: true });
+  } else {
+    installGuard();
+  }
+  window.addEventListener('load', installGuard, { once: true });
+})();
