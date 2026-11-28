@@ -1,4 +1,4 @@
-/* ========== A. 首屏 hero 全屏化 ========== */
+﻿/* ========== A. 首屏 hero 全屏化 ========== */
 #page-header.post-bg,
 #page-header.not-home-page {
   height: 280px !important;
@@ -372,7 +372,7 @@
   pointer-events: auto !important;
 }
 
-#oml2d-stage {
+#oml2d-stage:not([data-drag-pos-ready='1']) {
   left: 0 !important;
   right: auto !important;
   bottom: 0 !important;
@@ -451,4 +451,306 @@
 @keyframes loading-word-breath {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
+}
+
+/* ====== Original-style polish preview 2026-11-27 ======
+ * Preserve the original wallpaper APIs, covers, theme, layout and widgets.
+ * This block is deliberately isolated and removable.
+ */
+:root {
+  --polish-ink: #57374e;
+  --polish-edge: rgba(226, 171, 202, .35);
+  --polish-glass: rgba(255, 255, 255, .85);
+  --polish-shadow: 0 4px 18px rgba(91, 48, 83, .10);
+  --polish-hover-shadow: 0 9px 24px rgba(115, 65, 118, .16);
+  --polish-accent: #c267a1;
+}
+[data-theme='dark'] {
+  --polish-ink: #ffeaf4;
+  --polish-edge: rgba(224, 168, 214, .20);
+  --polish-glass: rgba(18, 18, 18, .75);
+  --polish-shadow: 0 4px 18px rgba(0, 0, 0, .24);
+  --polish-hover-shadow: 0 9px 24px rgba(0, 0, 0, .38);
+  --polish-accent: #e8a5d4;
+}
+
+/* Preserve the existing pink nav gradient, improving only its text and menus. */
+#page-header #nav .site-name,
+#page-header #nav .site-page,
+#page-header #nav #toggle-menu,
+#page-header #nav .menus_item_child a {
+  color: var(--polish-ink) !important;
+  text-shadow: none;
+}
+#page-header #nav .site-page {
+  transition: color .18s ease, opacity .18s ease;
+}
+#page-header #nav .site-page:hover,
+#page-header #nav .site-name:hover {
+  color: var(--polish-accent) !important;
+}
+#nav .site-page:not(.child):after {
+  background: var(--polish-accent);
+  border-radius: 4px;
+}
+#nav .menus_items .menus_item .menus_item_child {
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--polish-edge);
+  background: var(--polish-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--polish-shadow);
+}
+#nav .menus_item_child li a {
+  border-radius: 7px;
+  padding-block: 7px;
+}
+
+/* Keep the real anime artwork unobscured: only tune the title's local shadow. */
+#page-header.full_page #site-title {
+  letter-spacing: .035em;
+  text-shadow: 0 2px 4px rgba(28,18,42,.48), 0 0 12px rgba(36,24,52,.28), 0 0 20px rgba(239,200,240,.32);
+}
+#page-header.full_page #site-subtitle {
+  line-height: 1.65;
+}
+#page-header.full_page #scroll-down .scroll-down-effects {
+  text-shadow: 0 2px 7px rgba(27,16,40,.55);
+}
+
+/* Actual Butterfly DOM contains an intermediate recent-post-items wrapper. */
+#recent-posts .recent-post-item,
+#aside-content .card-widget {
+  background: var(--polish-glass) !important;
+  border: 1px solid var(--polish-edge);
+  border-radius: 14px;
+  box-shadow: var(--polish-shadow);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: box-shadow .24s ease, border-color .24s ease;
+}
+#recent-posts .recent-post-item .post_cover {
+  overflow: hidden;
+}
+#recent-posts .recent-post-item .post_cover img.post-bg {
+  transition: transform .38s cubic-bezier(.2,.65,.3,1), filter .38s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  #recent-posts .recent-post-item:hover,
+  #aside-content .card-widget:hover {
+    box-shadow: var(--polish-hover-shadow);
+    border-color: var(--polish-accent);
+  }
+  #recent-posts .recent-post-item .post_cover:hover img.post-bg {
+    transform: scale(1.045);
+  }
+}
+#recent-posts .recent-post-item .recent-post-info .article-title {
+  line-height: 1.45;
+}
+#recent-posts .recent-post-item .recent-post-info .content {
+  line-height: 1.7;
+}
+
+/* Keep the theme's existing animated avatar ring and add a gentle shadow only. */
+#aside-content .card-info .avatar-img img {
+  box-shadow: 0 3px 12px rgba(210, 128, 188, .25);
+}
+#aside-content .card-info #card-info-btn {
+  border-radius: 9px;
+  box-shadow: 0 3px 9px rgba(174, 112, 174, .13);
+}
+#aside-content .card-info .card-info-social-icons a {
+  transition: color .2s ease, transform .2s ease;
+}
+#aside-content .card-info .card-info-social-icons a:hover {
+  color: var(--polish-accent);
+  transform: translateY(-1px);
+}
+
+/* Keep existing music player position and album art; polish the opened panel. */
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-body,
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list {
+  background: var(--polish-glass);
+  border-color: var(--polish-edge);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-body {
+  border-radius: 10px;
+  box-shadow: var(--polish-shadow);
+}
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list {
+  border-radius: 9px 9px 0 0;
+}
+.aplayer.aplayer-fixed .aplayer-list li:hover,
+.aplayer.aplayer-fixed .aplayer-list li.aplayer-list-light {
+  background: rgba(213, 142, 190, .16);
+}
+.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-info .aplayer-music .aplayer-title,
+.aplayer.aplayer-fixed .aplayer-list .aplayer-list-title {
+  color: var(--polish-ink);
+}
+[data-theme='dark'] .aplayer.aplayer-fixed .aplayer-list .aplayer-list-author,
+[data-theme='dark'] .aplayer.aplayer-fixed .aplayer-list .aplayer-list-index,
+[data-theme='dark'] .aplayer.aplayer-fixed .aplayer-info .aplayer-music .aplayer-author {
+  color: #dbbad5;
+}
+@media (max-width:768px) {
+  .aplayer.aplayer-fixed.aplayer-narrow {
+    max-width: 54px !important;
+    width: 54px !important;
+    left: 6px !important;
+    top: calc(50% - 27px) !important;
+  }
+  .aplayer.aplayer-fixed.aplayer-narrow .aplayer-body,
+  .aplayer.aplayer-fixed.aplayer-narrow .aplayer-pic {
+    width: 54px !important;
+    height: 54px !important;
+  }
+}
+
+/* Small ornamental ticks inside the original magical ring. */
+#loading-box .configure-border-1 .configure-core,
+#loading-box .configure-border-2 .configure-core {
+  position: relative;
+}
+#loading-box .configure-border-1 .configure-core:after,
+#loading-box .configure-border-2 .configure-core:after {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border: 1px dashed rgba(229, 151, 221, .52);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(208, 167, 255, .24);
+  pointer-events: none;
+}
+#loading-box.loaded, #loading-box.loaded * {
+  pointer-events: none !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(197, 122, 167, .44);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 122, 167, .70);
+}
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(180, 137, 220, .48);
+}
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(180, 137, 220, .72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #recent-posts .recent-post-item,
+  #recent-posts .recent-post-item .post_cover img.post-bg,
+  #aside-content .card-widget,
+  #aside-content .card-info .card-info-social-icons a {
+    transition: none;
+  }
+}
+
+/* ====== Original-style polish phase 2 ====== */
+/* Let the actual wallpaper show through without sacrificing text contrast. */
+#recent-posts .recent-post-item, #aside-content .card-widget {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+@media (max-width:768px) {
+  #oml2d-stage {
+    width: 120px !important;
+    height: 168px !important;
+    max-width: 120px !important;
+    max-height: 168px !important;
+  }
+  #oml2d-stage canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+  }
+}
+#page-header.full_page .rx-wallpaper-tools {
+  position: absolute;
+  bottom: 34px;
+  right: max(24px, env(safe-area-inset-right));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rx-wallpaper-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 12px;
+  line-height: 1.3;
+  border: 1px solid rgba(255,240,253,.65);
+  border-radius: 999px;
+  background: rgba(49,30,66,.43);
+  color: #fff5fb;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  box-shadow: 0 2px 8px rgba(20,10,31,.16);
+  cursor: pointer;
+}
+.rx-wallpaper-tools button:hover { background: rgba(103,64,121,.67); }
+.rx-wallpaper-tools button:focus-visible {
+  outline: 2px solid #f4b4e5;
+  outline-offset: 3px;
+}
+.rx-wallpaper-tools button:disabled { opacity: .6; cursor: wait; }
+.rx-wallpaper-tools .rx-wallpaper-status {
+  position:absolute;
+  right:0;
+  bottom:calc(100% + 6px);
+  padding:4px 8px;
+  border-radius:7px;
+  color:#fff;
+  background:rgba(38,26,51,.75);
+  font-size:11px;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.rx-wallpaper-tools .rx-wallpaper-status:empty { display:none; }
+@media(max-width:768px) {
+  #page-header.full_page .rx-wallpaper-tools {
+    bottom: 68px;
+    right: 12px;
+    gap: 5px;
+  }
+  .rx-wallpaper-tools button {
+    min-height: 36px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+}
+/* Appreciation is opt-in, reversible and never pauses playback. */
+html.rx-wallpaper-view body { overflow: hidden !important; }
+html.rx-wallpaper-view #page-header.full_page:before,
+html.rx-wallpaper-view #page-header.full_page:after { background: transparent !important; }
+html.rx-wallpaper-view #nav,
+html.rx-wallpaper-view #site-info,
+html.rx-wallpaper-view #scroll-down,
+html.rx-wallpaper-view #content-inner,
+html.rx-wallpaper-view #footer,
+html.rx-wallpaper-view #rightside,
+html.rx-wallpaper-view #sidebar,
+html.rx-wallpaper-view #oml2d-stage,
+html.rx-wallpaper-view .aplayer,
+html.rx-wallpaper-view body > canvas,
+html.rx-wallpaper-view .fireworks {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html.rx-wallpaper-view #page-header.full_page .rx-wallpaper-tools {
+  z-index: 101;
+}
+@media(prefers-reduced-motion:reduce) {
+  .rx-wallpaper-tools button { transition:none; }
 }
